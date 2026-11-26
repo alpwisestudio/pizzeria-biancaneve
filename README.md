@@ -2,6 +2,8 @@
 
 Una pagina statica dal template approvato "D · Di sera" (`../03-design/template/d-sera.html`). Tutti i testi, gli orari e il menù stanno in `app/content.ts`.
 
+Online su https://pizzeria-biancaneve.vercel.app (Vercel, team alpwise). Ogni push su `main` del repo alpwisestudio/pizzeria-biancaneve rifà il deploy.
+
 ```bash
 npm install
 npm run dev -- --port 3118
