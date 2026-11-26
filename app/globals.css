@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* Colori del brand: blu del menù a piastrelle, rosso della promo, carta,
+   limone e oro dell'insegna. La notte è la facciata di sera. */
+:root {
+  --cobalto: #2b4a8b;
+  --notte: #15203a;
+  --notte-2: #1c2a4b;
+  --notte-3: #26375e;
+  --rosso: #c8302c;
+  --rosso-scuro: #a92623;
+  --carta: #ece8dc;
+  --limone: #e9b93a;
+  --oro: #d6be78;
+  --muto: #4a5370;
+  --muto-chiaro: #c7cfe2;
+}
+
+@theme inline {
+  --color-cobalto: var(--cobalto);
+  --color-notte: var(--notte);
+  --color-notte-2: var(--notte-2);
+  --color-notte-3: var(--notte-3);
+  --color-rosso: var(--rosso);
+  --color-carta: var(--carta);
+  --color-limone: var(--limone);
+  --color-oro: var(--oro);
+  --color-muto: var(--muto);
+  --color-muto-chiaro: var(--muto-chiaro);
+  --font-display: var(--font-bowlby), sans-serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+}
+
+html { background: var(--notte); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { font-family: var(--font-sans); color: #fff; font-size: 17px; line-height: 1.5; }
+:focus-visible { outline: 3px solid var(--limone); outline-offset: 3px; }
+.on-carta :focus-visible { outline-color: var(--cobalto); }
+
+@layer components {
+  .display { font-family: var(--font-display); font-weight: 400; line-height: .9; letter-spacing: -.01em; }
+  .wrap { max-width: 1280px; margin-inline: auto; padding-inline: 20px; }
+  @media (min-width: 900px) { .wrap { padding-inline: 48px; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 800; text-decoration: none; padding: 13px 22px; white-space: nowrap; transition: background-color .15s; }
+  .btn-rosso { background: var(--rosso); color: #fff; }
+  .btn-rosso:hover { background: var(--rosso-scuro); }
+  .btn-carta { background: var(--carta); color: var(--notte); }
+  .btn-carta:hover { background: #fff; }
+  .btn-notte { background: var(--notte); color: #fff; }
+  .btn-notte:hover { background: var(--notte-3); }
+
+  /* il nome sull'insegna: rosso col bordo bianco, inclinato */
+  .nome { display: block; white-space: nowrap; color: var(--rosso); -webkit-text-stroke: 3px #fff; paint-order: stroke fill; text-shadow: 0 8px 0 rgb(0 0 0 / .25); transform: rotate(-4deg); transform-origin: left bottom; font-size: min(12.4vw, 170px); margin-left: -4px; }
+  @media (min-width: 768px) { .nome { -webkit-text-stroke: 5px #fff; } }
+  .contorno { -webkit-text-stroke: 2px var(--notte); paint-order: stroke fill; }
+}
+
+/* ---------- Animazioni ----------
+   Una sola regia all'apertura (foto e sottotitolo), poi le sezioni
+   compaiono allo scroll. Tutto spento con "riduci movimento". */
+@media (prefers-reduced-motion: no-preference) {
+  /* la foto della vetrina si avvicina piano */
+  .vetrina-foto { animation: avvicina 2.2s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes avvicina { from { transform: scale(1.14); filter: brightness(.6) saturate(.8); } }
+
+  .sale { animation: sale .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 1s); }
+  @keyframes sale { from { opacity: 0; transform: translateY(18px); } }
+
+  /* pallino aperto/chiuso che pulsa */
+  .pallino { position: relative; }
+  .pallino::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: pulsa 2s ease-out infinite; }
+  @keyframes pulsa { to { transform: scale(3); opacity: 0; } }
+
+  /* comparsa allo scroll, solo se il JS è attivo */
+  .js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0s); }
+  .js [data-reveal="botto"] { transform: scale(1.6) rotate(-6deg); transition-timing-function: cubic-bezier(.3,1.5,.5,1); }
+  .js [data-reveal="pizza"] { transform: rotate(-120deg) scale(.6); transition-duration: 1s; transition-timing-function: cubic-bezier(.3,1.3,.5,1); }
+  .js [data-reveal].is-visible { opacity: 1; transform: none; }
+
+  /* le pizze in evidenza girano piano, come sul piatto */
+  .gira { animation: gira 40s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  /* la striscia rossa che scorre */
+  .scorre { animation: scorre 32s linear infinite; }
+  @keyframes scorre { to { transform: translateX(-50%); } }
+
+  /* righe del menù a cascata quando cambi sezione o cerchi */
+  .riga-in { animation: sale .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(min(var(--i), 14) * 25ms); }
+
+  /* bottoni che si alzano un po' */
+  .btn { transition: background-color .15s, transform .2s cubic-bezier(.3,1.5,.5,1); }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(1px) scale(.98); }
+
+  /* la barra Chiama sale da sotto; il tasto ogni tanto squilla */
+  .js .barra { transform: translateY(160%); }
+  .js .barra.pronto { transition: transform .5s cubic-bezier(.3,1.3,.5,1); }
+  .js .barra.su { transform: none; }
+  .squilla { animation: squilla 4s ease-in-out 2s infinite; }
+  @keyframes squilla { 0%, 86%, 100% { transform: none; } 88% { transform: rotate(-6deg); } 90% { transform: rotate(6deg); } 92% { transform: rotate(-5deg); } 94% { transform: rotate(4deg); } 96% { transform: rotate(0); } }
+
+  /* il prezzo del pranzo: un colpo quando entra */
+  .is-visible .tremola { animation: tremola .6s .5s ease both; }
+  @keyframes tremola { 30% { transform: rotate(-3deg) scale(1.04); } 60% { transform: rotate(2deg); } }
+}
